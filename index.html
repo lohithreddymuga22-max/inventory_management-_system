@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUILDFlow AI — Steel & Cement Operations + AI Copilot</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Banner */
+    .demo-banner {
+      background: #0f766e;
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      min-height: calc(100vh - 34px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 440px;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+    .login-card h1 {
+      color: var(--primary);
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .login-card p.subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .cred-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+      color: #334155;
+    }
+    .cred-box code {
+      background: #e2e8f0;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0f766e; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* App Layout */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar h2 { font-size: 20px; }
+    .topbar .meta { font-size: 13px; opacity: 0.9; }
+    .role-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-card .label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi-card .value { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--primary); }
+    .kpi-card.alert .value { color: var(--danger); }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel h3 {
+      font-size: 17px;
+      margin-bottom: 14px;
+      color: var(--primary);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #475569;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-danger { background: #fee2e2; color: var(--danger); }
+    .pill-success { background: #dcfce7; color: var(--success); }
+    .pill-warning { background: #fef3c7; color: var(--warning); }
+
+    /* Copilot Box */
+    .copilot-reply {
+      background: #f0fdfa;
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+    .error-msg { color: var(--danger); font-size: 13px; margin-bottom: 10px; font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-banner">
+    SYNTHETIC DEMONSTRATION DATA — NOT REAL COMPANY TRANSACTIONS | BUILDFlow AI (Review 1 Prototype)
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>BUILDFlow AI</h1>
+      <p class="subtitle">Integrated Steel & Cement Operations + AI Business Copilot</p>
+
+      <div class="cred-box">
+        <strong>Synthetic Demo Accounts (Password: <code>demo123</code>):</strong><br/>
+        • <code>admin</code> (Full Access & PO Approval)<br/>
+        • <code>sales</code> (Orders, Customers & Quotations)<br/>
+        • <code>inventory</code> (Stock & Reorder Requests)<br/>
+        • <code>accounts</code> (Invoices, Payments & Approvals)
+      </div>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input id="username" type="text" value="admin" required />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" value="demo123" required />
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Sign In to Workspace</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION VIEW -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div>
+        <h2>BUILDFlow AI</h2>
+        <div class="meta">CMRIT Dept. of AI & DS • Steel & Cement Business Intelligence</div>
+      </div>
+      <div>
+        <span class="role-badge" id="activeRoleBadge">ROLE: ADMIN</span>
+        <button class="btn-outline btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
+        <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- KPI Summary -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- Module Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard & Inventory</button>
+        <button class="tab-btn" onclick="switchTab('sales', this)">Sales, Billing & Parties</button>
+        <button class="tab-btn" onclick="switchTab('operations', this)">Procurement & Approvals</button>
+        <button class="tab-btn" onclick="switchTab('ai', this)">AI Copilot & Demand Forecast</button>
+        <button class="tab-btn" onclick="switchTab('simulation', this)">Demand Simulation</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD & INVENTORY -->
+      <div id="tab-dashboard" class="tab-content">
+        <div class="panel">
+          <h3>Inventory & Low-Stock Alerts</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Unit Price (₹)</th>
+                <th>Current Stock</th>
+                <th>Reorder Level</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: SALES, BILLING & PARTIES -->
+      <div id="tab-sales" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Create New Sales Order</h3>
+            <label>Customer (Synthetic)</label>
+            <select id="saleCustomerSelect"></select>
+
+            <label>Product</label>
+            <select id="saleProductSelect"></select>
+
+            <label>Quantity (MT)</label>
+            <input id="saleQtyInput" type="number" min="1" step="0.5" value="2" />
+
+            <button class="btn-primary" onclick="createSalesOrder()">Record Order & Update Stock</button>
+          </div>
+
+          <div class="panel">
+            <h3>Customer & Supplier Directory</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Party Name</th>
+                  <th>Type</th>
+                  <th>City</th>
+                  <th>Credit Limit (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="partiesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Invoices & Overdue Receivables</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Customer</th>
+                <th>Total (₹)</th>
+                <th>Paid (₹)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: OPERATIONS & APPROVALS -->
+      <div id="tab-operations" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Raise Purchase Requisition (Requires Human Approval)</h3>
+            <label>Product to Restock</label>
+            <select id="poProductSelect"></select>
+
+            <label>Supplier</label>
+            <select id="poSupplierSelect"></select>
+
+            <label>Reorder Quantity (MT)</label>
+            <input id="poQtyInput" type="number" min="1" value="25" />
+
+            <button class="btn-primary" onclick="createPurchaseOrder()">Submit PO for Approval</button>
+          </div>
+
+          <div class="panel">
+            <h3>Purchase Orders & Delivery Logs</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Ref Code</th>
+                  <th>Type</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Status</th>
+                  <th>Approval</th>
+                </tr>
+              </thead>
+              <tbody id="operationsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AI COPILOT & FORECASTING -->
+      <div id="tab-ai" class="tab-content hidden">
+        <div class="panel">
+          <h3>Conversational AI Business Copilot (Grounded in Authorized App Data)</h3>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input id="copilotInput" style="flex: 1; margin-bottom: 0;" type="text"
+              value="Which products are low stock and what should we reorder?" />
+            <button class="btn-accent" onclick="askCopilot()">Ask Copilot</button>
+          </div>
+          <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-outline btn-sm" onclick="quickAsk('Show overdue invoices and pending receivables')">Check Overdue Invoices</button>
+            <button class="btn-outline btn-sm" onclick="quickAsk('Which products are slow-moving?')">Slow-Moving Products</button>
+            <button class="btn-outline btn-sm" onclick="quickAsk('Give overall business summary')">Business Snapshot</button>
+          </div>
+          <div id="copilotOutput" class="copilot-reply">
+            Ask a question above to query live synthetic inventory, sales trends, and receivables.
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>14-Day Demand Forecast & Explainable Reorder Recommendations</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Current Stock</th>
+                <th>Avg Daily Sales (30d)</th>
+                <th>14-Day Est. Demand</th>
+                <th>Recommended Reorder</th>
+                <th>Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: SIMULATION -->
+      <div id="tab-simulation" class="tab-content hidden">
+        <div class="panel">
+          <h3>What-If Demand Spike Simulation (Clearly Labelled — Does Not Alter Live Stock)</h3>
+          <div class="grid-2">
+            <div>
+              <label>Select Product</label>
+              <select id="simProductSelect"></select>
+
+              <label>Demand Multiplier (e.g., 1.5 = +50% Construction Surge)</label>
+              <input id="simMultiplier" type="number" step="0.1" min="0.5" max="5" value="1.5" />
+
+              <label>Forecast Horizon (Days)</label>
+              <input id="simDays" type="number" min="7" max="60" value="14" />
+
+              <button class="btn-accent" onclick="runSimulation()">Run Simulation</button>
+            </div>
+            <div id="simResultBox" class="copilot-reply">
+              Configure parameters on the left and click <strong>Run Simulation</strong> to preview stock impact.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // --- SYNTHETIC SEED DATA ---
+    const DEFAULT_STATE = {
+      products: [
+        { id: 1, sku: "STL-TMT-12", name: "Fe-550D TMT Steel Bar 12mm", category: "Steel", unit: "MT", price: 54000, stock: 14, reorder: 25, leadDays: 6, avgDailySales: 3.5 },
+        { id: 2, sku: "CEM-OPC-43", name: "OPC 43 Grade Cement Bag (50kg eq.)", category: "Cement", unit: "MT", price: 6800, stock: 18, reorder: 30, leadDays: 4, avgDailySales: 4.0 },
+        { id: 3, sku: "CEM-PPC-53", name: "PPC Pozzolana Cement Bulk", category: "Cement", unit: "MT", price: 7100, stock: 65, reorder: 25, leadDays: 5, avgDailySales: 2.8 },
+        { id: 4, sku: "STL-ANG-65", name: "Structural Steel Angle 65x65x6mm", category: "Steel", unit: "MT", price: 56500, stock: 4, reorder: 12, leadDays: 8, avgDailySales: 0.3 },
+        { id: 5, sku: "AGG-20MM-01", name: "Crushed Stone Aggregate 20mm", category: "Aggregates", unit: "MT", price: 1350, stock: 210, reorder: 60, leadDays: 3, avgDailySales: 9.5 }
+      ],
+      parties: [
+        { id: 1, name: "Apex Infra Builders (Demo)", type: "Customer", city: "Bengaluru", credit: 1500000 },
+        { id: 2, name: "Deccan Metro Contractors (Demo)", type: "Customer", city: "Hyderabad", credit: 2000000 },
+        { id: 3, name: "Kaveri Constructions (Demo)", type: "Customer", city: "Mysuru", credit: 900000 },
+        { id: 4, name: "Vindhya Steel Mills (Demo)", type: "Supplier", city: "Bellary", credit: 3000000 },
+        { id: 5, name: "Nandi Cement Works (Demo)", type: "Supplier", city: "Kalaburagi", credit: 2500000 }
+      ],
+      invoices: [
+        { id: 1001, number: "INV-DEMO-1001", customer: "Apex Infra Builders (Demo)", amount: 420000, paid: 200000, status: "Overdue" },
+        { id: 1002, number: "INV-DEMO-1002", customer: "Deccan Metro Contractors (Demo)", amount: 310000, paid: 0, status: "Overdue" },
+        { id: 1003, number: "INV-DEMO-1003", customer: "Kaveri Constructions (Demo)", amount: 175000, paid: 175000, status: "Paid" }
+      ],
+      operations: [
+        { id: 1, ref: "PO-DEMO-501", type: "PurchaseOrder", productId: 1, productName: "Fe-550D TMT Steel Bar 12mm", qty: 25, status: "PendingApproval", approvedBy: null },
+        { id: 2, ref: "DLV-DEMO-801", productId: 2, productName: "OPC 43 Grade Cement Bag (50kg eq.)", qty: 10, status: "Approved", approvedBy: "inventory" }
+      ],
+      totalRevenue: 4536000
+    };
+
+    const USERS = {
+      admin: "Admin",
+      sales: "Sales",
+      inventory: "Inventory",
+      accounts: "Accounts"
+    };
+
+    let state = JSON.parse(localStorage.getItem("buildflow_state")) || structuredClone(DEFAULT_STATE);
+    let currentUser = null;
+
+    function saveState() {
+      localStorage.setItem("buildflow_state", JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    // --- AUTHENTICATION ---
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value.trim();
+      const err = document.getElementById("loginError");
+
+      if (!USERS[user] || pass !== "demo123") {
+        err.textContent = "Invalid credentials. Use admin, sales, inventory, or accounts with password 'demo123'.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      err.classList.add("hidden");
+      currentUser = { username: user, role: USERS[user] };
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("activeRoleBadge").textContent = `USER: ${user.toUpperCase()} (${currentUser.role})`;
+      renderAll();
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function resetDemoData() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      showToast("Synthetic demonstration dataset restored.");
+    }
+
+    // --- TABS ---
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      btn.classList.add("active");
+    }
+
+    // --- FORECAST HELPER ---
+    function computeForecast(product, horizonDays = 14, multiplier = 1.0) {
+      const estDemand = +(product.avgDailySales * horizonDays * multiplier).toFixed(1);
+      const safetyStock = +(product.avgDailySales * Math.max(3, Math.floor(product.leadDays / 2)) * multiplier).toFixed(1);
+      const reorderQty = Math.max(0, +(estDemand + safetyStock - product.stock).toFixed(1));
+      return { estDemand, safetyStock, reorderQty };
+    }
+
+    // --- RENDERING ---
+    function renderAll() {
+      renderKPIs();
+      renderInventory();
+      renderSalesAndParties();
+      renderOperations();
+      renderForecasts();
+      populateSelects();
+    }
+
+    function renderKPIs() {
+      const lowStockCount = state.products.filter(p => p.stock <= p.reorder).length;
+      const overdueCount = state.invoices.filter(i => i.status === "Overdue").length;
+      const pendingPOs = state.operations.filter(o => o.status === "PendingApproval").length;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="label">Total Catalog SKUs</div>
+          <div class="value">${state.products.length}</div>
+        </div>
+        <div class="kpi-card ${lowStockCount > 0 ? "alert" : ""}">
+          <div class="label">Low-Stock Alerts</div>
+          <div class="value">${lowStockCount}</div>
+        </div>
+        <div class="kpi-card ${overdueCount > 0 ? "alert" : ""}">
+          <div class="label">Overdue Invoices</div>
+          <div class="value">${overdueCount}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Pending PO Approvals</div>
+          <div class="value">${pendingPOs}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Synthetic 30d Revenue</div>
+          <div class="value">₹${(state.totalRevenue / 100000).toFixed(2)}L</div>
+        </div>
+      `;
+    }
+
+    function renderInventory() {
+      document.getElementById("inventoryTableBody").innerHTML = state.products.map(p => {
+        const isLow = p.stock <= p.reorder;
+        return `
+          <tr>
+            <td><strong>${p.sku}</strong></td>
+            <td>${p.name}</td>
+            <td>${p.category}</td>
+            <td>₹${p.price.toLocaleString("en-IN")}</td>
+            <td><strong>${p.stock} ${p.unit}</strong></td>
+            <td>${p.reorder} ${p.unit}</td>
+            <td><span class="pill ${isLow ? "pill-danger" : "pill-success"}">${isLow ? "LOW STOCK" : "HEALTHY"}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSalesAndParties() {
+      document.getElementById("partiesTableBody").innerHTML = state.parties.map(pt => `
+        <tr>
+          <td>${pt.name}</td>
+          <td>${pt.type}</td>
+          <td>${pt.city}</td>
+          <td>₹${pt.credit.toLocaleString("en-IN")}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("invoicesTableBody").innerHTML = state.invoices.map(inv => `
+        <tr>
+          <td><strong>${inv.number}</strong></td>
+          <td>${inv.customer}</td>
+          <td>₹${inv.amount.toLocaleString("en-IN")}</td>
+          <td>₹${inv.paid.toLocaleString("en-IN")}</td>
+          <td><span class="pill ${inv.status === "Paid" ? "pill-success" : "pill-danger"}">${inv.status}</span></td>
+          <td>
+            ${inv.status !== "Paid"
+              ? `<button class="btn-accent btn-sm" onclick="markInvoicePaid(${inv.id})">Record Full Payment</button>`
+              : "Settled"}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderOperations() {
+      document.getElementById("operationsTableBody").innerHTML = state.operations.map(op => `
+        <tr>
+          <td><strong>${op.ref}</strong></td>
+          <td>${op.type}</td>
+          <td>${op.productName}</td>
+          <td>${op.qty} MT</td>
+          <td><span class="pill ${op.status === "Approved" ? "pill-success" : "pill-warning"}">${op.status}</span></td>
+          <td>
+            ${op.status === "PendingApproval"
+              ? `<button class="btn-primary btn-sm" onclick="approveOperation(${op.id})">Approve & Restock</button>`
+              : `Approved by ${op.approvedBy}`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderForecasts() {
+      document.getElementById("forecastTableBody").innerHTML = state.products.map(p => {
+        const fc = computeForecast(p, 14, 1.0);
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.stock} ${p.unit}</td>
+            <td>${p.avgDailySales} ${p.unit}/day</td>
+            <td>${fc.estDemand} ${p.unit}</td>
+            <td><strong>${fc.reorderQty > 0 ? fc.reorderQty + " " + p.unit : "No Reorder Needed"}</strong></td>
+            <td>14d demand (${fc.estDemand}) + safety buffer (${fc.safetyStock}) − current stock (${p.stock})</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function populateSelects() {
+      const customers = state.parties.filter(p => p.type === "Customer");
+      const suppliers = state.parties.filter(p => p.type === "Supplier");
+
+      document.getElementById("saleCustomerSelect").innerHTML = customers.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+      document.getElementById("poSupplierSelect").innerHTML = suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+
+      const prodOptions = state.products.map(p => `<option value="${p.id}">${p.sku} — ${p.name} (Stock: ${p.stock} ${p.unit})</option>`).join("");
+      document.getElementById("saleProductSelect").innerHTML = prodOptions;
+      document.getElementById("poProductSelect").innerHTML = prodOptions;
+      document.getElementById("simProductSelect").innerHTML = prodOptions;
+    }
+
+    // --- ACTIONS & RBAC ---
+    function createSalesOrder() {
+      if (!["Admin", "Sales"].includes(currentUser.role)) {
+        showToast(`Access Denied: Role '${currentUser.role}' cannot create sales orders.`);
+        return;
+      }
+      const customer = document.getElementById("saleCustomerSelect").value;
+      const prodId = Number(document.getElementById("saleProductSelect").value);
+      const qty = Number(document.getElementById("saleQtyInput").value);
+      const product = state.products.find(p => p.id === prodId);
+
+      if (qty <= 0 || product.stock < qty) {
+        showToast("Insufficient stock for this order quantity.");
+        return;
+      }
+
+      product.stock = +(product.stock - qty).toFixed(2);
+      const total = qty * product.price;
+      state.totalRevenue += total;
+      const invNum = 1000 + state.invoices.length + 1;
+      state.invoices.unshift({
+        id: invNum,
+        number: `INV-DEMO-${invNum}`,
+        customer,
+        amount: total,
+        paid: 0,
+        status: "Pending"
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Order recorded & Invoice INV-DEMO-${invNum} generated (₹${total.toLocaleString("en-IN")}).`);
+    }
+
+    function markInvoicePaid(invId) {
+      if (!["Admin", "Accounts"].includes(currentUser.role)) {
+        showToast(`Access Denied: Role '${currentUser.role}' cannot settle invoices.`);
+        return;
+      }
+      const inv = state.invoices.find(i => i.id === invId);
+      if (inv) {
+        inv.paid = inv.amount;
+        inv.status = "Paid";
+        saveState();
+        renderAll();
+        showToast(`${inv.number} marked as Paid.`);
+      }
+    }
+
+    function createPurchaseOrder() {
+      if (!["Admin", "Inventory"].includes(currentUser.role)) {
+        showToast(`Access Denied: Role '${currentUser.role}' cannot raise purchase orders.`);
+        return;
+      }
+      const prodId = Number(document.getElementById("poProductSelect").value);
+      const qty = Number(document.getElementById("poQtyInput").value);
+      const product = state.products.find(p => p.id === prodId);
+
+      const nextId = state.operations.length + 1;
+      state.operations.unshift({
+        id: nextId,
+        ref: `PO-DEMO-${500 + nextId}`,
+        type: "PurchaseOrder",
+        productId: product.id,
+        productName: product.name,
+        qty,
+        status: "PendingApproval",
+        approvedBy: null
+      });
+
+      saveState();
+      renderAll();
+      showToast("Purchase Order created and queued for human approval.");
+    }
+
+    function approveOperation(opId) {
+      if (!["Admin", "Accounts"].includes(currentUser.role)) {
+        showToast(`RBAC Blocked: Role '${currentUser.role}' cannot approve Purchase Orders.`);
+        return;
+      }
+      const op = state.operations.find(o => o.id === opId);
+      if (op && op.status === "PendingApproval") {
+        op.status = "Approved";
+        op.approvedBy = currentUser.username;
+        const prod = state.products.find(p => p.id === op.productId);
+        if (prod) prod.stock = +(prod.stock + op.qty).toFixed(2);
+        saveState();
+        renderAll();
+        showToast(`${op.ref} approved by ${currentUser.username}. Stock updated!`);
+      }
+    }
+
+    // --- AI COPILOT & SIMULATION ---
+    function quickAsk(text) {
+      document.getElementById("copilotInput").value = text;
+      askCopilot();
+    }
+
+    function askCopilot() {
+      const q = document.getElementById("copilotInput").value.toLowerCase();
+      const lowItems = state.products.filter(p => p.stock <= p.reorder);
+      const overdue = state.invoices.filter(i => i.status === "Overdue");
+      const overdueSum = overdue.reduce((acc, i) => acc + (i.amount - i.paid), 0);
+      const slowMoving = state.products.filter(p => p.avgDailySales < 1.0);
+
+      let response = "";
+      if (q.includes("overdue") || q.includes("invoice") || q.includes("receivable")) {
+        response = `There are <strong>${overdue.length} overdue invoice(s)</strong> totaling <strong>₹${overdueSum.toLocaleString("en-IN")}</strong> in pending receivables (${overdue.map(o => o.number).join(", ") || "None"}).`;
+      } else if (q.includes("slow")) {
+        response = `Slow-moving inventory (< 1.0 MT/day): <strong>${slowMoving.map(s => `${s.name} (${s.avgDailySales} MT/day)`).join(", ") || "None"}</strong>.`;
+      } else if (q.includes("stock") || q.includes("low") || q.includes("reorder")) {
+        const recs = lowItems.map(p => {
+          const fc = computeForecast(p, 14, 1.0);
+          return `${p.name} (${p.stock} ${p.unit} left; est. 14d reorder: ${fc.reorderQty} ${p.unit})`;
+        });
+        response = `Authorized records show <strong>${lowItems.length} low-stock item(s)</strong>: ${recs.join("; ") || "All stock levels healthy"}. <em>Note: Reorder figures are AI estimates requiring human approval.</em>`;
+      } else {
+        response = `<strong>Business Snapshot:</strong> ${lowItems.length} low-stock item(s), ${overdue.length} overdue invoice(s) (₹${overdueSum.toLocaleString("en-IN")} pending), and synthetic 30-day revenue of ₹${state.totalRevenue.toLocaleString("en-IN")}.`;
+      }
+
+      document.getElementById("copilotOutput").innerHTML = `
+        <div>${response}</div>
+        <div style="margin-top:8px; font-size:12px; color:#0f766e;">
+          Grounded in current authorized synthetic database records • Role: ${currentUser.role}
+        </div>
+      `;
+    }
+
+    function runSimulation() {
+      const prodId = Number(document.getElementById("simProductSelect").value);
+      const mult = Number(document.getElementById("simMultiplier").value);
+      const days = Number(document.getElementById("simDays").value);
+      const product = state.products.find(p => p.id === prodId);
+
+      const base = computeForecast(product, days, 1.0);
+      const sim = computeForecast(product, days, mult);
+
+      document.getElementById("simResultBox").innerHTML = `
+        <strong>SIMULATED SCENARIO — DOES NOT MODIFY LIVE RECORDS</strong><br/><br/>
+        <strong>Product:</strong> ${product.name} (Current Stock: ${product.stock} ${product.unit})<br/>
+        <strong>Baseline ${days}-Day Demand:</strong> ${base.estDemand} ${product.unit} → Reorder: ${base.reorderQty} ${product.unit}<br/>
+        <strong>Simulated (${mult}x) Demand:</strong> ${sim.estDemand} ${product.unit} → Reorder: <strong>${sim.reorderQty} ${product.unit}</strong>
+      `;
+    }
+  </script>
+</body>
+</html>
